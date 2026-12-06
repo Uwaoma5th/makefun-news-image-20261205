@@ -41,6 +41,15 @@ the image has to be self-evident — the date is in the masthead, every
 story carries a section label, and the numbers are in the headlines
 themselves.
 
+## Verification
+
+Two runs of `main.py` from different working directories produce
+byte-identical `/output/entry.png` (sha256 matches `news.png`), so the
+entry is fully deterministic. The image was viewed after rendering: no
+clipped text, no overlap, all seven stories readable at 1024px. At
+~122 KB it is also small, which helps the tie-break — ties favour the
+smaller image.
+
 ## Run it
 
 ```sh
