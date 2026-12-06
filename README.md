@@ -41,6 +41,15 @@ the image has to be self-evident — the date is in the masthead, every
 story carries a section label, and the numbers are in the headlines
 themselves.
 
+## How it's judged
+
+An AI judge that can see images looks at two entries at a time and picks
+the one that best sums up the day's world news; entries rank by how often
+they are picked. The format is 3 Swiss rounds plus a playoff among the
+top 52, ranked by playoff first, then Bradley-Terry win rate. Exact ties
+go to the smaller file, then to the earlier receipt — one more reason to
+keep the image small and self-evident.
+
 ## Verification
 
 Two runs of `main.py` from different working directories produce
