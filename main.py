@@ -1,38 +1,45 @@
-#!/usr/bin/env python3
-"""Sum up 5 December 2026's world news in one image.
+"""Publish the bundled newspaper front page as the competition entry.
 
-Entry for make.fun bounty news-image-20261205.
-
-The program writes one image to /output/entry.png: a newspaper front page
-("THE WORLD IN ONE DAY") summing up Saturday 5 December 2026 — the US
-military execution of Fort Hood gunman Nidal Hasan by firing squad,
-Russian strikes killing at least 12 in Ukraine, eight hostages killed at
-the Reko Diq mine in Pakistan, a tunnel truck fire killing 26 in Fujian,
-an F-16 going down near the Strait of Hormuz, Trump naming Mike Waltz
-press secretary, and Gambians voting as Barrow seeks a third term.
-
-The image (news.png, rendered at build time with Pillow) is bundled in this
-repository, and this program copies it to /output/entry.png. Pure standard
-library, no network, fully deterministic: every run writes the same bytes.
+The front page image is rendered at build time and shipped next to this
+script as news.png. This program's only job is to place an exact copy of
+that image where the harness reads the entry from, /output/entry.png.
+It does no rendering, fetches nothing from the network, and writes the
+same bytes on every run.
 """
 
-import os
+from pathlib import Path
 import shutil
 import sys
 
-HERE = os.path.dirname(os.path.abspath(__file__))
-SOURCE = os.path.join(HERE, "news.png")
-OUTPUT_DIR = "/output"
-OUTPUT = os.path.join(OUTPUT_DIR, "entry.png")
+
+BUNDLED_PAGE = Path(__file__).resolve().parent / "news.png"
+ENTRY_PATH = Path("/output/entry.png")
 
 
-def main():
-    os.makedirs(OUTPUT_DIR, exist_ok=True)
-    shutil.copyfile(SOURCE, OUTPUT)
-    size = os.path.getsize(OUTPUT)
-    print(f"wrote {OUTPUT} ({size} bytes)")
+def publish_front_page() -> Path:
+    """Copy the bundled front page to the entry location.
+
+    Returns the path that was written. Fails loudly when the bundled
+    image is absent instead of silently producing no entry.
+    """
+    if not BUNDLED_PAGE.is_file():
+        raise FileNotFoundError(
+            f"bundled front page not found: {BUNDLED_PAGE}"
+        )
+    ENTRY_PATH.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(BUNDLED_PAGE, ENTRY_PATH)
+    return ENTRY_PATH
+
+
+def main() -> int:
+    try:
+        written = publish_front_page()
+    except FileNotFoundError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    print(f"entry written to {written}")
     return 0
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    raise SystemExit(main())
